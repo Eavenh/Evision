@@ -1,0 +1,96 @@
+<Window x:Class="Evision.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Evision.Controls"
+        Title="Evision - 模板匹配"
+        Height="720"
+        Width="1100"
+        MinHeight="600"
+        MinWidth="900"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="160"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <Button Content="加载源图" Command="{Binding LoadSourceCommand}"/>
+            <Button Content="加载模板" Command="{Binding LoadTemplateCommand}"/>
+            <Button Content="绘制模板" Command="{Binding DrawTemplateCommand}" ToolTip="加载图像并框选区域作为模板"/>
+            <Button Content="执行匹配" Command="{Binding MatchCommand}" FontWeight="Bold"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBlock Text="匹配方法:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox Width="220"
+                      ItemsSource="{Binding MatchMethods}"
+                      SelectedItem="{Binding SelectedMethod}"/>
+            <TextBlock Text="阈值:" VerticalAlignment="Center" Margin="16,0,8,0"/>
+            <TextBox Width="80" Text="{Binding Threshold, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Text="最多匹配数:" VerticalAlignment="Center" Margin="16,0,8,0"/>
+            <TextBox Width="50" Text="{Binding MaxMatchCount, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Text="滚轮缩放图像；"
+                       VerticalAlignment="Center"
+                       Margin="12,0,0,0"
+                       Foreground="Gray"/>
+            <TextBlock Text="(SqDiff 类：得分越低越好)"
+                       VerticalAlignment="Center"
+                       Foreground="Gray"/>
+        </StackPanel>
+
+        <Grid Grid.Row="2" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <GroupBox Header="源图像" Grid.Column="0" Margin="0,0,4,0">
+                <controls:ZoomableImageViewer ImageSource="{Binding SourcePreview}"/>
+            </GroupBox>
+
+            <GroupBox Header="模板" Grid.Column="1" Margin="4,0">
+                <controls:ZoomableImageViewer ImageSource="{Binding TemplatePreview}"/>
+            </GroupBox>
+
+            <GroupBox Header="匹配结果" Grid.Column="2" Margin="4,0,0,0">
+                <controls:ZoomableImageViewer ImageSource="{Binding ResultPreview}"/>
+            </GroupBox>
+        </Grid>
+
+        <GroupBox Grid.Row="3" Padding="4">
+            <GroupBox.Header>
+                <DockPanel LastChildFill="True">
+                    <Button DockPanel.Dock="Right"
+                            Content="清空"
+                            Command="{Binding ClearLogCommand}"
+                            Padding="10,2"
+                            MinWidth="56"
+                            Margin="8,0,0,0"/>
+                    <TextBlock Text="日志" VerticalAlignment="Center"/>
+                </DockPanel>
+            </GroupBox.Header>
+            <ListBox x:Name="LogListBox"
+                     ItemsSource="{Binding LogEntries}"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     VirtualizingPanel.IsVirtualizing="False">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding DisplayText}"
+                                   Foreground="{Binding LevelBrush}"
+                                   FontFamily="Consolas"
+                                   FontSize="12"
+                                   TextWrapping="NoWrap"
+                                   ToolTip="{Binding Message}"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </GroupBox>
+    </Grid>
+</Window>
